@@ -71,6 +71,7 @@ describe('EpoClient event callbacks', function () {
       wrapper({ payload: Buffer.from('not-json') })
       wrapper({ payload: Buffer.from('null') })
       wrapper({ payload: Buffer.from('"string"') })
+      wrapper({ payload: Buffer.from('[1, 2]') })
       wrapper({ payload: Buffer.from('{"eventId": 1}') })
     }).to.not.throw()
 
@@ -86,5 +87,19 @@ describe('EpoClient event callbacks', function () {
         epoClient.runCommand(badName, {})
       }).to.throw(TypeError)
     })
+  })
+
+  it('accepts omitted options in runCommand without throwing TypeError', function () {
+    const dxlClient = createMockDxlClient()
+    let sent = null
+    dxlClient.asyncRequest = function (request) {
+      sent = request
+    }
+    const epoClient = new EpoClient(dxlClient, 'epo1')
+    epoClient._epoServiceDetermined = true
+    expect(function () {
+      epoClient.runCommand('core.help')
+    }).to.not.throw()
+    expect(sent).to.not.be.null
   })
 })
